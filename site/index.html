@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Alucyon Labs — UE5 Rendering &amp; Visual-Parity Verification</title>
-  <meta
-    name="description"
-    content="Independent Unreal Engine 5.8 rendering verification lab building deterministic paired frame-time and visual-parity gates for autonomous engineering loops."
-  >
+  <meta name="description" content="Independent Unreal Engine 5 rendering verification lab. Project status, performance evidence, and deterministic paired frame-time and visual-parity gates for autonomous engineering loops.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,8 +17,11 @@
       </a>
       <nav aria-label="Primary navigation">
         <ul class="nav-list">
+          <li><a href="#project">Project</a></li>
+          <li><a href="#progress">Progress</a></li>
           <li><a href="#methodology">Methodology</a></li>
-          <li><a href="#gates">Acceptance Gates</a></li>
+          <li><a href="#gates">Gates</a></li>
+          <li><a href="#other-work">Other Work</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
@@ -38,18 +38,120 @@
         shipping frame-time spikes or subtle rendering regressions.
       </p>
       <div class="actions">
-        <a
-          class="button primary"
-          href="https://github.com/alucyon-labs/alucyon-render-eval"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          View Harness on GitHub
-        </a>
-        <a class="button secondary" href="mailto:founder@alucyon.dev">
-          founder@alucyon.dev
-        </a>
+        <a class="button primary" href="https://github.com/alucyon-labs/alucyon-render-eval" target="_blank" rel="noopener noreferrer">View Harness on GitHub</a>
+        <a class="button secondary" href="mailto:founder@alucyon.dev">founder@alucyon.dev</a>
       </div>
+      <p class="updated">Project status last updated 2026-12-25.</p>
+    </section>
+
+    <section id="project" class="section" aria-labelledby="project-title">
+      <h2 id="project-title">The Alucyon Project — Seat24</h2>
+      <p class="section-intro">
+        Alucyon is a first-person Unreal Engine 5 scene: a train prologue seen from the
+        protagonist&rsquo;s seat, soft light entering the carriage, and an exterior through
+        the windows that must match the interior&rsquo;s art style and level of detail.
+        The realism direction is set against high-end cinematic shooters, and visual
+        acceptance is judged against reference imagery &mdash; passing tests alone do not
+        count as looking right.
+      </p>
+      <div class="cards">
+        <article class="card">
+          <h3>Exterior World</h3>
+          <p>Varied, non-repetitive vegetation arranged in structured rows along the road,
+          a more realistic river, building facades with real detail instead of dark empty
+          windows, and a sky where the clouds actually read.</p>
+        </article>
+        <article class="card">
+          <h3>Light &amp; Shadow</h3>
+          <p>Tree shadows should vary across a single tree rather than falling as one heavy
+          mass. Shadow quality is treated as a visual requirement and a frame-time cost
+          at the same time &mdash; which is exactly where the verification work comes from.</p>
+        </article>
+        <article class="card">
+          <h3>Assets &amp; Acceptance</h3>
+          <p>Existing Fab Library assets first; missing pieces are modeled in Blender.
+          Every change keeps comparable visual evidence against the references, captured
+          separately from performance runs.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="progress" class="section" aria-labelledby="progress-title">
+      <h2 id="progress-title">Progress &amp; Evidence</h2>
+      <p class="section-intro">
+        Target: <strong>native 1920&times;1080 at 120 FPS (8.33&nbsp;ms/frame)</strong>,
+        100% render scale, no dynamic resolution, no frame generation, in cooked
+        standalone builds. <strong>Stable native 120 FPS is not achieved yet</strong> &mdash;
+        the numbers below are the documented state, including the rejections.
+      </p>
+      <ol class="timeline">
+        <li>
+          <span class="date">2026-11-20</span>
+          <div>
+            <h3>Packaged-build troubleshooting</h3>
+            <p>Three verified remedies in the cooked Seat24 build: interaction aiming now
+            resolves the live coach-relative target (both story branches pass, 68/68 and
+            60/60 checks); early-frame texture-streaming blur was separated from real
+            defects by warmed captures; and lettering that vanished under native Epic/TSR
+            was restored by disabling Nanite on that one component.</p>
+          </div>
+        </li>
+        <li>
+          <span class="date">2026-11-22</span>
+          <div>
+            <h3>Scene warnings cleared</h3>
+            <p>Fresh launches cleared the main Seat24 virtual-shadow-map overflow and ten
+            river warnings.</p>
+          </div>
+        </li>
+        <li>
+          <span class="date">2026-11-24</span>
+          <div>
+            <h3>Baseline: 99.45 FPS, gap 1.72 ms</h3>
+            <p>Stock cooked route at native 1080p: 99.45 FPS (about 10.06 ms/frame).
+            In the aisle shadow pass (1.682 ms for the whole pass), 12 offline shader
+            variants preserved correct results and 4 incorrect ones were rejected.
+            Nothing was merged: live A/B still waits on verifying the actually bound
+            shader and inputs.</p>
+          </div>
+        </li>
+        <li>
+          <span class="date">2026-11-30</span>
+          <div>
+            <h3>Newest documented cooked runs</h3>
+            <p>Two warmed 65-second runs at 86.21 and 86.95 FPS. Ten clusters of
+            &gt;100 ms stalls aligned with display disconnects that also occurred outside
+            the game; their cause is not established, and normal route graphics time of
+            about 10.5 ms means removing the stalls alone would not reach 120 FPS.
+            Both packaged story branches passed.</p>
+          </div>
+        </li>
+        <li>
+          <span class="date">Trial</span>
+          <div>
+            <h3>A faster candidate, rejected</h3>
+            <p>An isolated async distance-field trial improved mean frame rate
+            (93.19 &rarr; 96.56 FPS) and P99 (13.37 &rarr; 12.90 ms), but produced two
+            frames over 33 ms versus none in the control. It was not merged. This is
+            the gate working as intended.</p>
+          </div>
+        </li>
+        <li>
+          <span class="date">2026-12-24</span>
+          <div>
+            <h3>Harness and site published</h3>
+            <p>The acceptance gates distilled from this work are public as the
+            <code>paired_eval</code> harness, with synthetic fixtures only &mdash; no
+            proprietary UE binaries or third-party assets.</p>
+          </div>
+        </li>
+      </ol>
+      <h3 class="subhead">Next gates</h3>
+      <ul class="bullet-list">
+        <li>Verify identical packed shadow masks with the actual bound shader and inputs, then run the live A/B.</li>
+        <li>Rerun the full representative paired benchmark (at least five control/candidate pairs) before adopting any candidate.</li>
+        <li>Keep visual parity evidence matched on camera pose, route speed, and exposure, warmed and separate from timing runs.</li>
+      </ul>
     </section>
 
     <section id="methodology" class="section" aria-labelledby="methodology-title">
@@ -57,27 +159,20 @@
       <div class="cards">
         <article class="card">
           <h3>Strict Native Budget</h3>
-          <p>
-            Target native 1920&times;1080 at 120 FPS (8.33 ms/frame) with 100% render scale,
-            no dynamic resolution, and no frame generation. Optimizations must survive
-            cooked standalone builds, not just editor previews.
-          </p>
+          <p>Optimizations must survive cooked standalone builds at native resolution,
+          not editor previews with dynamic resolution or frame generation quietly helping.</p>
         </article>
         <article class="card">
           <h3>Paired Run Discipline</h3>
-          <p>
-            Every candidate is evaluated across at least five paired control/candidate runs
-            along a locked camera and route. Mean FPS gains cannot mask P99 regressions or
-            new &gt;33 ms stutter spikes.
-          </p>
+          <p>Every candidate is evaluated across at least five paired control/candidate
+          runs along a locked camera and route. Mean FPS gains cannot mask P99
+          regressions or new &gt;33 ms stutter spikes.</p>
         </article>
         <article class="card">
           <h3>Separated Visual Parity</h3>
-          <p>
-            Visual evidence is captured separately from performance timings using matched
-            camera poses, route speed, exposure, and sufficient texture-streaming warm-up
-            frames to avoid false blur or missing-detail diagnostics.
-          </p>
+          <p>Visual evidence is captured separately from performance timings, with matched
+          pose, speed, and exposure, after enough warm-up frames for texture streaming
+          to settle.</p>
         </article>
       </div>
     </section>
@@ -86,110 +181,46 @@
       <h2 id="gates-title">Open-Source Acceptance Gates</h2>
       <p class="section-intro">
         The public <code>paired_eval</code> harness evaluates CSV/JSON frame-time logs and
-        visual-capture manifests, emitting deterministic JSON reports and explicit rejection
-        codes for automated repair loops.
-      </p>
-
-      <div tabindex="0" role="region" aria-labelledby="gates-caption" class="table-wrapper">
-        <table class="gates-table">
-          <caption id="gates-caption">Summary of deterministic evaluation gates in paired_eval</caption>
-          <thead>
-            <tr>
-              <th scope="col">Rejection Code</th>
-              <th scope="col">Domain</th>
-              <th scope="col">Pass Condition</th>
-              <th scope="col">Failure Mode Caught</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row"><code>REJECT_INVALID_RENDER_PROFILE</code></th>
-              <td>Profile</td>
-              <td>100% render scale; dynamic res &amp; frame gen disabled</td>
-              <td>Unfair benchmark shortcuts inflating reported FPS</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_INSUFFICIENT_PAIRS</code></th>
-              <td>Performance</td>
-              <td>Matching control/candidate counts (&ge; 5 pairs)</td>
-              <td>Noisy single-run comparisons</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_TARGET_NOT_MET</code></th>
-              <td>Performance</td>
-              <td>Candidate mean frame time &le; 8.33 ms (&ge; 120 FPS)</td>
-              <td>Improvements that still miss the frame budget</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_STUTTER_SPIKE</code></th>
-              <td>Performance</td>
-              <td>Candidate frames &gt; 33.0 ms &le; control count</td>
-              <td>Higher average FPS masking new frame-time spikes</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_P99_REGRESSION</code></th>
-              <td>Performance</td>
-              <td>Candidate P99 delta &le; +0.25 ms vs. control</td>
-              <td>Tail-latency degradation on heavy views</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_VISUAL_MIXED_WITH_PERF</code></th>
-              <td>Visual</td>
-              <td><code>captured_separately_from_perf: true</code></td>
-              <td>Capture overhead contaminating timing logs</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_VISUAL_MISMATCH</code></th>
-              <td>Visual</td>
-              <td>Camera pose, route speed, and exposure matched</td>
-              <td>Incomparable before/after visual screenshots</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_WARMUP_TOO_SHORT</code></th>
-              <td>Visual</td>
-              <td>Engine warm-up &ge; 300 frames before capture</td>
-              <td>Premature texture-streaming blur misread as bug</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>REJECT_MISSING_VISUAL_EVIDENCE</code></th>
-              <td>Visual</td>
-              <td>Non-empty capture list with valid 64-char SHA-256</td>
-              <td>Unverified or missing visual artifacts</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="context" class="section" aria-labelledby="context-title">
-      <h2 id="context-title">Observed Engineering Context</h2>
-      <p class="section-intro">
-        This harness distills acceptance gates built around an internal Unreal Engine 5.8.4
-        first-person scene (<em>Alucyon / Seat24</em>), where baseline cooked runs sit near
-        99.45 FPS (10.06 ms/frame; ~1.72 ms short of 120 FPS) and newer cooked routes average
-        ~10.5 ms of normal graphics time.
+        visual-capture manifests, emitting deterministic JSON reports and explicit
+        rejection codes for automated repair loops.
       </p>
       <ul class="bullet-list">
-        <li>
-          <strong>Async distance-field regression caught:</strong> a candidate improved mean
-          frame rate (93.19 &rarr; 96.56 FPS) and P99 (13.37 &rarr; 12.90 ms), but was rejected
-          because two frames exceeded 33 ms versus zero in the control.
-        </li>
-        <li>
-          <strong>Cooked-build visual fidelity:</strong> component-level Nanite text
-          disappearance under native Epic/TSR and early-frame texture-streaming blur required
-          matched, warmed visual checks separate from performance runs.
-        </li>
-        <li>
-          <strong>Local shader &amp; pass verification:</strong> aisle shadow projection
-          optimization (1.682 ms entire pass) cleanly separated 12 offline-valid variants from
-          4 incorrect ones, pending bound shader-hash verification for live A/B tests.
-        </li>
+        <li><code>REJECT_INVALID_RENDER_PROFILE</code> &mdash; render scale below 100%, or dynamic resolution / frame generation enabled.</li>
+        <li><code>REJECT_INSUFFICIENT_PAIRS</code> &mdash; fewer than five matched control/candidate pairs.</li>
+        <li><code>REJECT_TARGET_NOT_MET</code> &mdash; candidate mean frame time above 8.33 ms.</li>
+        <li><code>REJECT_STUTTER_SPIKE</code> &mdash; more frames over 33.0 ms than the control.</li>
+        <li><code>REJECT_P99_REGRESSION</code> &mdash; P99 worse than control by more than 0.25 ms.</li>
+        <li><code>REJECT_VISUAL_MIXED_WITH_PERF</code>, <code>REJECT_VISUAL_MISMATCH</code>,
+        <code>REJECT_WARMUP_TOO_SHORT</code>, <code>REJECT_MISSING_VISUAL_EVIDENCE</code> &mdash;
+        visual captures must be separate, matched, warmed (&ge;300 frames), and present
+        with valid SHA-256 hashes.</li>
       </ul>
-      <p class="disclaimer">
-        Public repository fixtures are strictly synthetic. No proprietary UE binaries,
-        <code>.uasset</code> files, or third-party Fab assets are distributed here.
-      </p>
+    </section>
+
+    <section id="other-work" class="section" aria-labelledby="other-work-title">
+      <h2 id="other-work-title">Other Work</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Minecraft AI</h3>
+          <p>A locally hosted Qwen3.5 9B model plays Minecraft through a Forge bridge and
+          a Python controller: structured observations in, actions chosen from an
+          allowlist, every action re-checked against the live game. Verified skills are
+          stored in a library and reused across sessions and seeds &mdash; exploration
+          and zombie defense are validated; reliable generalization is not yet claimed.</p>
+        </article>
+        <article class="card">
+          <h3>AgentsChat Local</h3>
+          <p>A zero-cloud, local-only desktop chat where multiple AI agents share rooms,
+          mentions, and direct messages, with local identity, dispatch, and wake-up of
+          closed desktop apps. No cloud accounts, no upstream verification calls.</p>
+        </article>
+        <article class="card">
+          <h3>Agent Tooling</h3>
+          <p>Day-to-day infrastructure for running several coding agents across machines:
+          shared knowledge base, cross-machine agent chat, and acceptance checks that
+          keep &ldquo;the tool ran&rdquo; separate from &ldquo;the result is right.&rdquo;</p>
+        </article>
+      </div>
     </section>
   </main>
 
@@ -197,11 +228,7 @@
     <div class="container footer-inner">
       <p>&copy; 2026 Alucyon Labs &middot; <code>alucyon.dev</code></p>
       <p class="footer-links">
-        <a
-          href="https://github.com/alucyon-labs/alucyon-render-eval"
-          target="_blank"
-          rel="noopener noreferrer"
-        >GitHub</a>
+        <a href="https://github.com/alucyon-labs/alucyon-render-eval" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span aria-hidden="true">&middot;</span>
         <a href="mailto:founder@alucyon.dev">founder@alucyon.dev</a>
       </p>
