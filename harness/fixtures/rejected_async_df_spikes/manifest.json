@@ -1,0 +1,53 @@
+{
+  "suite_name": "rejected_async_df_spikes",
+  "render_profile": {
+    "resolution": "1920x1080",
+    "render_scale_pct": 100,
+    "dynamic_resolution": false,
+    "frame_generation": false
+  },
+  "pairs": [
+    {
+      "id": "pair-1",
+      "control": "pair_1_control.csv",
+      "candidate": "pair_1_candidate.csv"
+    },
+    {
+      "id": "pair-2",
+      "control": "pair_2_control.csv",
+      "candidate": "pair_2_candidate.csv"
+    },
+    {
+      "id": "pair-3",
+      "control": "pair_3_control.csv",
+      "candidate": "pair_3_candidate.csv"
+    },
+    {
+      "id": "pair-4",
+      "control": "pair_4_control.csv",
+      "candidate": "pair_4_candidate.csv"
+    },
+    {
+      "id": "pair-5",
+      "control": "pair_5_control.csv",
+      "candidate": "pair_5_candidate.csv"
+    }
+  ],
+  "visual_evidence": {
+    "captured_separately_from_perf": true,
+    "camera_pose_matched": true,
+    "route_speed_matched": true,
+    "exposure_matched": true,
+    "warmup_frames": 408,
+    "captures": [
+      {
+        "name": "route_start_warmed.png",
+        "sha256": "ef40fed096ea660afe225bc036c7d8ed740798ea168deaa9695b433e6332777e"
+      },
+      {
+        "name": "route_mid_warmed.png",
+        "sha256": "31dd5b633e2a9efcc55240f6ac63b9250cc6ba490dfecdb046d70116cada7e73"
+      }
+    ]
+  }
+}

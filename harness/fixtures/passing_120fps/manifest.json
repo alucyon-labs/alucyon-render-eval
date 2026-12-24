@@ -1,0 +1,53 @@
+{
+  "suite_name": "passing_120fps",
+  "render_profile": {
+    "resolution": "1920x1080",
+    "render_scale_pct": 100,
+    "dynamic_resolution": false,
+    "frame_generation": false
+  },
+  "pairs": [
+    {
+      "id": "pair-1",
+      "control": "pair_1_control.csv",
+      "candidate": "pair_1_candidate.csv"
+    },
+    {
+      "id": "pair-2",
+      "control": "pair_2_control.csv",
+      "candidate": "pair_2_candidate.csv"
+    },
+    {
+      "id": "pair-3",
+      "control": "pair_3_control.csv",
+      "candidate": "pair_3_candidate.csv"
+    },
+    {
+      "id": "pair-4",
+      "control": "pair_4_control.csv",
+      "candidate": "pair_4_candidate.csv"
+    },
+    {
+      "id": "pair-5",
+      "control": "pair_5_control.csv",
+      "candidate": "pair_5_candidate.csv"
+    }
+  ],
+  "visual_evidence": {
+    "captured_separately_from_perf": true,
+    "camera_pose_matched": true,
+    "route_speed_matched": true,
+    "exposure_matched": true,
+    "warmup_frames": 408,
+    "captures": [
+      {
+        "name": "route_start_warmed.png",
+        "sha256": "2cd02567ca07e9cc6d805822d03283dd9555155aee658d4d73fe6d241a6d1b26"
+      },
+      {
+        "name": "route_mid_warmed.png",
+        "sha256": "ccbb7e9a32556e52855a398eb0dc57f0c24b2e92b1147d89dd15b0f25cc1349b"
+      }
+    ]
+  }
+}

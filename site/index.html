@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Alucyon Labs — UE5 Rendering &amp; Visual-Parity Verification</title>
+  <meta
+    name="description"
+    content="Independent Unreal Engine 5.8 rendering verification lab building deterministic paired frame-time and visual-parity gates for autonomous engineering loops."
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Alucyon Labs home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Alucyon Labs</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#methodology">Methodology</a></li>
+          <li><a href="#gates">Acceptance Gates</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Independent 3D &amp; Rendering Verification Lab</p>
+      <h1 id="hero-title">Deterministic gates for closed-loop Unreal Engine 5 optimization.</h1>
+      <p class="lead">
+        We build reproducible paired-run benchmarks and warmed visual-parity checks so
+        human and autonomous engineering agents can optimize complex UE5 scenes without
+        shipping frame-time spikes or subtle rendering regressions.
+      </p>
+      <div class="actions">
+        <a
+          class="button primary"
+          href="https://github.com/alucyon-labs/alucyon-render-eval"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View Harness on GitHub
+        </a>
+        <a class="button secondary" href="mailto:founder@alucyon.dev">
+          founder@alucyon.dev
+        </a>
+      </div>
+    </section>
+
+    <section id="methodology" class="section" aria-labelledby="methodology-title">
+      <h2 id="methodology-title">Why single-shot scripts are not enough</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Strict Native Budget</h3>
+          <p>
+            Target native 1920&times;1080 at 120 FPS (8.33 ms/frame) with 100% render scale,
+            no dynamic resolution, and no frame generation. Optimizations must survive
+            cooked standalone builds, not just editor previews.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Paired Run Discipline</h3>
+          <p>
+            Every candidate is evaluated across at least five paired control/candidate runs
+            along a locked camera and route. Mean FPS gains cannot mask P99 regressions or
+            new &gt;33 ms stutter spikes.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Separated Visual Parity</h3>
+          <p>
+            Visual evidence is captured separately from performance timings using matched
+            camera poses, route speed, exposure, and sufficient texture-streaming warm-up
+            frames to avoid false blur or missing-detail diagnostics.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="gates" class="section" aria-labelledby="gates-title">
+      <h2 id="gates-title">Open-Source Acceptance Gates</h2>
+      <p class="section-intro">
+        The public <code>paired_eval</code> harness evaluates CSV/JSON frame-time logs and
+        visual-capture manifests, emitting deterministic JSON reports and explicit rejection
+        codes for automated repair loops.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="gates-caption" class="table-wrapper">
+        <table class="gates-table">
+          <caption id="gates-caption">Summary of deterministic evaluation gates in paired_eval</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rejection Code</th>
+              <th scope="col">Domain</th>
+              <th scope="col">Pass Condition</th>
+              <th scope="col">Failure Mode Caught</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>REJECT_INVALID_RENDER_PROFILE</code></th>
+              <td>Profile</td>
+              <td>100% render scale; dynamic res &amp; frame gen disabled</td>
+              <td>Unfair benchmark shortcuts inflating reported FPS</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_INSUFFICIENT_PAIRS</code></th>
+              <td>Performance</td>
+              <td>Matching control/candidate counts (&ge; 5 pairs)</td>
+              <td>Noisy single-run comparisons</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_TARGET_NOT_MET</code></th>
+              <td>Performance</td>
+              <td>Candidate mean frame time &le; 8.33 ms (&ge; 120 FPS)</td>
+              <td>Improvements that still miss the frame budget</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_STUTTER_SPIKE</code></th>
+              <td>Performance</td>
+              <td>Candidate frames &gt; 33.0 ms &le; control count</td>
+              <td>Higher average FPS masking new frame-time spikes</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_P99_REGRESSION</code></th>
+              <td>Performance</td>
+              <td>Candidate P99 delta &le; +0.25 ms vs. control</td>
+              <td>Tail-latency degradation on heavy views</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_VISUAL_MIXED_WITH_PERF</code></th>
+              <td>Visual</td>
+              <td><code>captured_separately_from_perf: true</code></td>
+              <td>Capture overhead contaminating timing logs</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_VISUAL_MISMATCH</code></th>
+              <td>Visual</td>
+              <td>Camera pose, route speed, and exposure matched</td>
+              <td>Incomparable before/after visual screenshots</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_WARMUP_TOO_SHORT</code></th>
+              <td>Visual</td>
+              <td>Engine warm-up &ge; 300 frames before capture</td>
+              <td>Premature texture-streaming blur misread as bug</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>REJECT_MISSING_VISUAL_EVIDENCE</code></th>
+              <td>Visual</td>
+              <td>Non-empty capture list with valid 64-char SHA-256</td>
+              <td>Unverified or missing visual artifacts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="context" class="section" aria-labelledby="context-title">
+      <h2 id="context-title">Observed Engineering Context</h2>
+      <p class="section-intro">
+        This harness distills acceptance gates built around an internal Unreal Engine 5.8.4
+        first-person scene (<em>Alucyon / Seat24</em>), where baseline cooked runs sit near
+        99.45 FPS (10.06 ms/frame; ~1.72 ms short of 120 FPS) and newer cooked routes average
+        ~10.5 ms of normal graphics time.
+      </p>
+      <ul class="bullet-list">
+        <li>
+          <strong>Async distance-field regression caught:</strong> a candidate improved mean
+          frame rate (93.19 &rarr; 96.56 FPS) and P99 (13.37 &rarr; 12.90 ms), but was rejected
+          because two frames exceeded 33 ms versus zero in the control.
+        </li>
+        <li>
+          <strong>Cooked-build visual fidelity:</strong> component-level Nanite text
+          disappearance under native Epic/TSR and early-frame texture-streaming blur required
+          matched, warmed visual checks separate from performance runs.
+        </li>
+        <li>
+          <strong>Local shader &amp; pass verification:</strong> aisle shadow projection
+          optimization (1.682 ms entire pass) cleanly separated 12 offline-valid variants from
+          4 incorrect ones, pending bound shader-hash verification for live A/B tests.
+        </li>
+      </ul>
+      <p class="disclaimer">
+        Public repository fixtures are strictly synthetic. No proprietary UE binaries,
+        <code>.uasset</code> files, or third-party Fab assets are distributed here.
+      </p>
+    </section>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Alucyon Labs &middot; <code>alucyon.dev</code></p>
+      <p class="footer-links">
+        <a
+          href="https://github.com/alucyon-labs/alucyon-render-eval"
+          target="_blank"
+          rel="noopener noreferrer"
+        >GitHub</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="mailto:founder@alucyon.dev">founder@alucyon.dev</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
